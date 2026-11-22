@@ -11,7 +11,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
     [Header("화살표 강조 ON/OFF")]
     [SerializeField] private bool highlightArrowOnOff;
     [SerializeField] private bool doClickBtn;
-    [SerializeField] private Sprite arrowImg;
+    [SerializeField] private ArrowDirection arrowDirection;
 
     [Header("클릭/드래그 대상-입력")]
     [SerializeField] private GameObject clickBtn;
@@ -173,10 +173,15 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
         // 1. 화살표 강조 단계는 오버레이 연출과 원본 버튼 입력 계층을 함께 준비함.
         if (highlightArrowOnOff)
         {
-            SetupArrowHighlight();
-            if (overlay.Root != null)
+            TutorialArrow arrow = SetupArrowHighlight();
+            if (arrow != null)
             {
                 SetClickButtonToOverlay();
+                var graphic = clickBtn.GetComponent<UnityEngine.UI.Button>().targetGraphic;
+                RectTransform target = graphic != null && graphic.transform.IsChildOf(clickBtn.transform)
+                    ? graphic.rectTransform
+                    : clickBtn.transform as RectTransform;
+                arrow.Show(target, arrowDirection);
             }
         }
 
@@ -188,10 +193,10 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
     }
 
     /// <summary>
-    /// TutorialOverlay의 화살표와 BlockPanal을 켜고 현재 단계의 화살표 이미지를 재생함.
+    /// TutorialOverlay의 화살표 레이어와 BlockPanal을 켬.
     /// BlockPanal은 강조 대상 이외의 UI가 튜토리얼 진행 중 눌리는 것을 막음.
     /// </summary>
-    private void SetupArrowHighlight()
+    private TutorialArrow SetupArrowHighlight()
     {
         // 1. Context를 우선 사용하고 없으면 태그로 TutorialOverlay를 찾음.
         overlay.Root = runtime.Context != null ? runtime.Context.TutorialOverlay : null;
@@ -203,40 +208,35 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
         if (overlay.Root == null)
         {
             Debug.LogError($"[InteractiveSequenceClick] {gameObject.name}에서 TutorialOverlay를 찾을 수 없습니다.");
-            return;
+            return null;
         }
 
         // 2. 이름이 고정된 화살표와 입력 차단 패널을 확인함.
-        Transform arrowTransform = overlay.Root.transform.Find("ArrowImage");
+        Transform arrowLayer = overlay.Root.transform.Find("ArrowImage");
         Transform blockTransform = overlay.Root.transform.Find("BlockPanal");
-        if (arrowTransform == null || blockTransform == null)
+        if (arrowLayer == null || blockTransform == null)
         {
             Debug.LogError($"[InteractiveSequenceClick] {overlay.Root.name}에 ArrowImage 또는 BlockPanal이 없습니다.");
-            return;
+            return null;
         }
 
-        overlay.Arrow = arrowTransform.gameObject;
-        overlay.Block = blockTransform.gameObject;
-
-        Image arrowImage = overlay.Arrow.GetComponent<Image>();
-        Animator arrowAnimator = overlay.Arrow.GetComponent<Animator>();
-        if (arrowImage == null || arrowAnimator == null)
+        TutorialArrow arrow = arrowLayer.GetComponentInChildren<TutorialArrow>(true);
+        if (arrow == null)
         {
-            Debug.LogError("[InteractiveSequenceClick] ArrowImage의 Image 또는 Animator가 없습니다.");
-            return;
+            Debug.LogError("[InteractiveSequenceClick] ArrowImage의 TutorialArrow가 없습니다.");
+            return null;
         }
 
-        // 3. 현재 단계의 Sprite를 적용하고 깜박임 애니메이션을 시작함.
-        overlay.Arrow.SetActive(true);
+        overlay.ArrowLayer = arrowLayer.gameObject;
+        overlay.Block = blockTransform.gameObject;
+        overlay.ArrowLayer.SetActive(true);
         overlay.Block.SetActive(true);
-        arrowImage.sprite = arrowImg;
-        arrowAnimator.enabled = true;
-        arrowAnimator.Play("blinkArrow");
+        return arrow;
     }
 
     /// <summary>
     /// 원본 버튼의 상태를 먼저 저장한 뒤 튜토리얼 오버레이 위에서 입력받을 수 있게 만듦.
-    /// doClickBtn이 켜진 단계는 따로 위치를 바꾸는 등 부모를 바꾸지 않고 독립적인 Canvas 정렬을 사용하여 원래 좌표를 보존함.
+    /// 하단 탭과 doClickBtn이 켜진 단계는 독립적인 Canvas 정렬로 원래 배치를 유지함.
     /// </summary>
     private void SetClickButtonToOverlay()
     {
@@ -244,7 +244,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
         buttonTransform.Capture(clickBtn);
 
         // 2. 원본 좌표를 유지해야 하는 버튼은 독립적인 Canvas 정렬만 임시 적용함.
-        if (doClickBtn)
+        if (doClickBtn || suspendedBottomBarMenu >= 0)
         {
             buttonInput.Apply(clickBtn, TutorialSortingOrder);
             return;
@@ -350,16 +350,10 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
     /// </summary>
     private void ClearTutorialVisuals()
     {
-        // 1. 공용 화살표의 단계별 Sprite를 지우고 오브젝트를 비활성화함.
-        if (overlay.Arrow != null)
+        // 1. 공용 화살표를 비활성화함.
+        if (overlay.ArrowLayer != null)
         {
-            Image arrowImage = overlay.Arrow.GetComponent<Image>();
-            if (arrowImage != null)
-            {
-                arrowImage.sprite = null;
-            }
-
-            overlay.Arrow.SetActive(false);
+            overlay.ArrowLayer.SetActive(false);
         }
 
         // 2. 강조 대상 이외의 입력을 막던 BlockPanal을 끔.
@@ -581,7 +575,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
     private struct OverlayRuntimeState
     {
         public GameObject Root;
-        public GameObject Arrow;
+        public GameObject ArrowLayer;
         public GameObject Block;
         public GameObject ShadowInstance;
 
@@ -591,7 +585,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
         public void Clear()
         {
             Root = null;
-            Arrow = null;
+            ArrowLayer = null;
             Block = null;
             ShadowInstance = null;
         }

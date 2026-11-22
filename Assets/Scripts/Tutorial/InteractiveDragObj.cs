@@ -11,6 +11,7 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
     [SerializeField] private GameObject[] targets;
 
     private FeedDrag feedDrag;
+    private FeatherDrag featherDrag;
     private TargetParentSnapshot[] targetSnapshots;
     private bool objectDraged;
     private bool isTargetConfigured;
@@ -24,6 +25,12 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
         if (feedDrag != null)
         {
             feedDrag.PlacementCompleted += OnFeedPlacementCompleted;
+        }
+
+        featherDrag = GetComponent<FeatherDrag>();
+        if (featherDrag != null)
+        {
+            featherDrag.PlacementCompleted += OnFeatherPlacementCompleted;
         }
     }
 
@@ -43,6 +50,11 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
         if (feedDrag != null)
         {
             feedDrag.PlacementCompleted -= OnFeedPlacementCompleted;
+        }
+
+        if (featherDrag != null)
+        {
+            featherDrag.PlacementCompleted -= OnFeatherPlacementCompleted;
         }
     }
 
@@ -147,14 +159,13 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
     /// </summary>
     public void OnEndDrag(PointerEventData eventData)
     {
-        // 1. 먹이 드래그는 시각적 위치 대신 실제 횃대 배치 번호를 성공 기준으로 사용함.
-        if (feedDrag != null && feedDrag.LastRackNumber >= 0)
+        // 먹이와 깃털은 각 배치 완료 이벤트에서 성공 여부를 기록함.
+        if (feedDrag != null || featherDrag != null)
         {
-            objectDraged = true;
             return;
         }
 
-        // 2. 일반 UI 드래그는 포인터가 대상 또는 그 자식 계층 위에서 끝났는지 검사함.
+        // 일반 UI 드래그는 포인터가 대상 또는 그 자식 계층 위에서 끝났는지 검사함.
         // 실패 후 다시 시도할 수 있도록 임시 부모는 시퀀스 Exit까지 유지함.
         GameObject droppedObject = eventData != null
             ? eventData.pointerCurrentRaycast.gameObject
@@ -173,6 +184,16 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
     private void OnFeedPlacementCompleted(bool succeeded)
     {
         objectDraged = succeeded;
+    }
+
+    public bool CanPlaceFeatherOn(GameObject dropTarget, bool occupied)
+    {
+        return !isTargetConfigured || (!occupied && IsDroppedOnAnyTarget(dropTarget));
+    }
+
+    private void OnFeatherPlacementCompleted()
+    {
+        objectDraged = isTargetConfigured;
     }
 
     /// <summary>

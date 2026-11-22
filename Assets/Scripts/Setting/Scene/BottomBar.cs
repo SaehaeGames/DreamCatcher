@@ -11,6 +11,9 @@ public class BottomBar : MonoBehaviour
     private GameSceneManager _gameSceneManager;
     private UnityAction[] navigationListeners;
     private bool[] navigationEnabled;
+    private RectTransform barRect;
+    private Canvas screenCanvas;
+    private float bottomAnchoredY;
 
     private readonly SceneState[] sceneStates =
     {
@@ -30,6 +33,13 @@ public class BottomBar : MonoBehaviour
 
     private void Awake()
     {
+        barRect = transform as RectTransform;
+        if (barRect != null && barRect.anchorMin.y == 0f && barRect.anchorMax.y == 0f)
+        {
+            screenCanvas = GetComponentInParent<Canvas>()?.rootCanvas;
+            bottomAnchoredY = barRect.anchoredPosition.y;
+        }
+
         int menuCount = Mathf.Min(UnSelects.Length, sceneStates.Length);
         navigationListeners = new UnityAction[menuCount];
         navigationEnabled = new bool[menuCount];
@@ -47,6 +57,19 @@ public class BottomBar : MonoBehaviour
         _gameSceneManager = GameSceneManager.Instance;
         OnClickSetting();
         SetActiveCategory();
+    }
+
+    private void LateUpdate()
+    {
+        if (screenCanvas == null || screenCanvas.renderMode == RenderMode.WorldSpace) return;
+
+        float inset = Mathf.Max(0f, Screen.safeArea.yMin - screenCanvas.pixelRect.yMin);
+        Vector2 position = barRect.anchoredPosition;
+        float safeY = bottomAnchoredY + inset / screenCanvas.scaleFactor;
+        if (Mathf.Approximately(position.y, safeY)) return;
+
+        position.y = safeY;
+        barRect.anchoredPosition = position;
     }
 
     private void ChangeScene(int menu)

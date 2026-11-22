@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 /// <summary>
 /// 지정한 오브젝트의 유효한 드래그 완료를 기다리며 화살표와 입력 대상의 표시 계층을 임시로 조정함.
@@ -9,7 +8,7 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
 {
     [Header("화살표 강조 ON/OFF")]
     [SerializeField] private bool highlightArrowOnOff;
-    [SerializeField] private Sprite arrowImg;
+    [SerializeField] private ArrowDirection arrowDirection;
 
     [Header("클릭/드래그 대상-입력")]
     [SerializeField] private GameObject dragObj;
@@ -38,13 +37,15 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
         // 4. 화살표 사용 여부에 따라 판정 대상을 오버레이 또는 UI Canvas 아래에 배치함.
         if (highlightArrowOnOff)
         {
-            if (!SetupArrowHighlight())
+            TutorialArrow arrow = SetupArrowHighlight();
+            if (arrow == null)
             {
                 return;
             }
 
-            dragObj.transform.SetParent(runtime.Arrow.transform, true);
-            runtime.DragHandler.SetTargetParent(runtime.Arrow.transform);
+            dragObj.transform.SetParent(runtime.ArrowLayer.transform, true);
+            runtime.DragHandler.SetTargetParent(runtime.ArrowLayer.transform);
+            arrow.Show(dragObj.transform as RectTransform, arrowDirection);
             return;
         }
 
@@ -81,18 +82,13 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
             runtime.DragHandler.ClearTargetConfiguration();
         }
 
-        // 2. 화살표 아래로 옮긴 실제 드래그 오브젝트를 원래 부모와 형제 순서로 되돌림.
+        // 2. 오버레이로 옮긴 실제 드래그 오브젝트를 원래 부모와 형제 순서로 되돌림.
         runtime.DragObjectHierarchy.Restore();
 
-        // 3. 이 단계가 사용한 오버레이 이미지를 지우고 강조 UI를 끔.
-        if (runtime.ArrowImage != null)
+        // 3. 이 단계가 사용한 강조 UI를 끔.
+        if (runtime.ArrowLayer != null)
         {
-            runtime.ArrowImage.sprite = null;
-        }
-
-        if (runtime.Arrow != null)
-        {
-            runtime.Arrow.SetActive(false);
+            runtime.ArrowLayer.SetActive(false);
         }
 
         if (runtime.BlockPanel != null)
@@ -148,42 +144,35 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
     /// <summary>
     /// TutorialOverlay의 화살표와 차단 패널을 찾아 현재 단계의 강조 연출을 시작함.
     /// </summary>
-    private bool SetupArrowHighlight()
+    private TutorialArrow SetupArrowHighlight()
     {
         // 1. 공용 오버레이와 이름이 고정된 자식 오브젝트를 확인함.
         if (runtime.Overlay == null)
         {
             Debug.LogError($"[InteractiveSequenceDrag] {gameObject.name}: TutorialOverlay를 찾을 수 없습니다.");
-            return false;
+            return null;
         }
 
-        Transform arrowTransform = runtime.Overlay.transform.Find("ArrowImage");
+        Transform arrowLayer = runtime.Overlay.transform.Find("ArrowImage");
         Transform blockTransform = runtime.Overlay.transform.Find("BlockPanal");
-        if (arrowTransform == null || blockTransform == null)
+        if (arrowLayer == null || blockTransform == null)
         {
             Debug.LogError($"[InteractiveSequenceDrag] {runtime.Overlay.name}: ArrowImage 또는 BlockPanal이 없습니다.");
-            return false;
+            return null;
         }
 
-        runtime.Arrow = arrowTransform.gameObject;
-        runtime.BlockPanel = blockTransform.gameObject;
-        runtime.ArrowImage = runtime.Arrow.GetComponent<Image>();
-        runtime.ArrowAnimator = runtime.Arrow.GetComponent<Animator>();
-
-        // 2. 화살표 연출에 필요한 UI 컴포넌트를 검사함.
-        if (runtime.ArrowImage == null || runtime.ArrowAnimator == null)
+        TutorialArrow arrow = arrowLayer.GetComponentInChildren<TutorialArrow>(true);
+        if (arrow == null)
         {
-            Debug.LogError("[InteractiveSequenceDrag] ArrowImage의 Image 또는 Animator가 없습니다.");
-            return false;
+            Debug.LogError("[InteractiveSequenceDrag] ArrowImage의 TutorialArrow가 없습니다.");
+            return null;
         }
 
-        // 3. 입력 차단 패널과 화살표를 켜고 현재 단계의 이미지를 적용함.
+        runtime.ArrowLayer = arrowLayer.gameObject;
+        runtime.BlockPanel = blockTransform.gameObject;
         runtime.BlockPanel.SetActive(true);
-        runtime.Arrow.SetActive(true);
-        runtime.ArrowImage.sprite = arrowImg;
-        runtime.ArrowAnimator.enabled = true;
-        runtime.ArrowAnimator.Play("blinkArrow");
-        return true;
+        runtime.ArrowLayer.SetActive(true);
+        return arrow;
     }
 
     /// <summary>
@@ -222,10 +211,8 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
         public TutorialContext Context;
         public GameObject UiCanvas;
         public GameObject Overlay;
-        public GameObject Arrow;
+        public GameObject ArrowLayer;
         public GameObject BlockPanel;
-        public Image ArrowImage;
-        public Animator ArrowAnimator;
         public InteractiveDragObj DragHandler;
         public TransformHierarchySnapshot DragObjectHierarchy;
     }

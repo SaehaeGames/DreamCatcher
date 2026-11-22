@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -9,6 +10,9 @@ public class FeatherDrag : MonoBehaviour, IDragHandler, IEndDragHandler, IBeginD
     private Transform startParent;
     public Sprite[] beadsImg;
     private int itemcnt = 0;
+    private InteractiveDragObj tutorialDrag;
+
+    public event Action PlacementCompleted;
 
     // 매니저
     private DCCheckManager DCManager;
@@ -23,6 +27,7 @@ public class FeatherDrag : MonoBehaviour, IDragHandler, IEndDragHandler, IBeginD
         DCManager = GameObject.FindWithTag("CreateManager").gameObject.GetComponent<DCCheckManager>();
         featherData = GameManager.instance.featherDataManager;
         makingUiManager = GameObject.FindGameObjectWithTag("CreateManager").GetComponent<MakingUIManager>();
+        tutorialDrag = GetComponent<InteractiveDragObj>();
         //FNDManager = GameObject.FindWithTag("GameManager").gameObject.GetComponent<FeatherNumDataManager>();
     }
     // Start is called before the first frame update
@@ -60,8 +65,15 @@ public class FeatherDrag : MonoBehaviour, IDragHandler, IEndDragHandler, IBeginD
     {
         transform.SetParent(startParent);
         transform.localPosition = Vector3.zero;
-        if (eventData.pointerCurrentRaycast.gameObject.CompareTag("Deco"))
+        GameObject dropTarget = eventData.pointerCurrentRaycast.gameObject;
+        if (dropTarget != null && dropTarget.CompareTag("Deco"))
         {
+            int slot = dropTarget.GetComponent<FeatherDrop>().decoNum;
+            if (tutorialDrag != null && !tutorialDrag.CanPlaceFeatherOn(dropTarget, DCManager.HasFeatherAt(slot)))
+            {
+                return;
+            }
+
             itemcnt--;
             if (itemcnt < 1)
             {
@@ -81,7 +93,7 @@ public class FeatherDrag : MonoBehaviour, IDragHandler, IEndDragHandler, IBeginD
             makingUiManager.StartMakingFeather();
 
             // 깃털 데이터 저장
-            DCManager.UpdateFeather(eventData.pointerCurrentRaycast.gameObject.GetComponent<FeatherDrop>().decoNum, this.featherNum);
+            DCManager.UpdateFeather(slot, featherNum);
             // 해당장식 깃털 변경
             GameObject.FindGameObjectWithTag("AudioManager").GetComponent<EffectChange>().PlayEffect_MakingOrFeather();   //제작, 선긋기 효과음
             eventData.pointerCurrentRaycast.gameObject.transform.GetChild(3).GetComponent<Image>().sprite = this.gameObject.GetComponent<Image>().sprite;
@@ -90,6 +102,7 @@ public class FeatherDrag : MonoBehaviour, IDragHandler, IEndDragHandler, IBeginD
             eventData.pointerCurrentRaycast.gameObject.transform.GetChild(2).gameObject.GetComponent<Image>().sprite = beadsImg[MakingUIManager.colorNumber];
 
             Debug.Log("FeatherCntReset item : " + itemcnt);
+            PlacementCompleted?.Invoke();
         }
     }
 }

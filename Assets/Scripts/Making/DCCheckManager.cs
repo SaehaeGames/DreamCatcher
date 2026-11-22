@@ -124,6 +124,11 @@ public class DCCheckManager : MonoBehaviour
         fNum++;
     }
 
+    public bool HasFeatherAt(int decoNum)
+    {
+        return featherMap[decoNum] != 99;
+    }
+
     // 색 상태 기록
     public void UpdateColor(int colorNum)
     {
