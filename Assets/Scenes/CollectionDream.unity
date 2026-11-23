@@ -8499,7 +8499,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0, g: 0, b: 0, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -8622,13 +8622,13 @@ RectTransform:
   - {fileID: 1252116886}
   - {fileID: 1655640209}
   - {fileID: 1560836647}
+  - {fileID: 1483980756}
   - {fileID: 1508375853}
   - {fileID: 1315628492}
   - {fileID: 2045087563}
   - {fileID: 376774598}
   - {fileID: 798166187}
   - {fileID: 1428398316}
-  - {fileID: 1483980756}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}

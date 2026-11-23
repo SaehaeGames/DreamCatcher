@@ -5824,10 +5824,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects:
-    - targetCorrespondingSourceObject: {fileID: 9026123047853825978, guid: 23509c8932faa86429d483beb79aec06, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1647901873}
+    m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 23509c8932faa86429d483beb79aec06, type: 3}
 --- !u!224 &1479956171 stripped
@@ -5934,6 +5931,7 @@ RectTransform:
   - {fileID: 1252116886}
   - {fileID: 1655640209}
   - {fileID: 1071368555}
+  - {fileID: 1647901873}
   - {fileID: 1610724790}
   - {fileID: 569064636}
   - {fileID: 1896581781}
@@ -7207,11 +7205,11 @@ RectTransform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 1479956171}
+  m_Father: {fileID: 1486598507}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -0.000061035, y: -879.3}
+  m_AnchoredPosition: {x: -0.000061035, y: -1458.8459}
   m_SizeDelta: {x: 1440, y: 370.6}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1647901874
@@ -7228,7 +7226,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0, g: 0, b: 0, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
