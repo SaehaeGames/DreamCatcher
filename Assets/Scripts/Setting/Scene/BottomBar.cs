@@ -13,6 +13,7 @@ public class BottomBar : MonoBehaviour
     private bool[] navigationEnabled;
     private RectTransform barRect;
     private Canvas screenCanvas;
+    private CanvasScaler screenScaler;
     private float bottomAnchoredY;
 
     private readonly SceneState[] sceneStates =
@@ -37,6 +38,10 @@ public class BottomBar : MonoBehaviour
         if (barRect != null && barRect.anchorMin.y == 0f && barRect.anchorMax.y == 0f)
         {
             screenCanvas = GetComponentInParent<Canvas>()?.rootCanvas;
+            if (screenCanvas != null)
+            {
+                screenScaler = screenCanvas.GetComponent<CanvasScaler>();
+            }
             bottomAnchoredY = barRect.anchoredPosition.y;
         }
 
@@ -63,12 +68,23 @@ public class BottomBar : MonoBehaviour
     {
         if (screenCanvas == null || screenCanvas.renderMode == RenderMode.WorldSpace) return;
 
-        float inset = Mathf.Max(0f, Screen.safeArea.yMin - screenCanvas.pixelRect.yMin);
-        Vector2 position = barRect.anchoredPosition;
-        float safeY = bottomAnchoredY + inset / screenCanvas.scaleFactor;
-        if (Mathf.Approximately(position.y, safeY)) return;
+        Rect canvasPixels = screenCanvas.pixelRect;
+        float scale = screenCanvas.scaleFactor;
+        float safeInset = Mathf.Max(0f, Screen.safeArea.yMin - canvasPixels.yMin);
+        float contentInset = 0f;
+        if (screenScaler != null &&
+            screenScaler.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize &&
+            screenScaler.screenMatchMode == CanvasScaler.ScreenMatchMode.Expand)
+        {
+            // Expand adds equal margins above and below the centered artwork on tall screens.
+            contentInset = (canvasPixels.height - screenScaler.referenceResolution.y * scale) * 0.5f;
+        }
 
-        position.y = safeY;
+        Vector2 position = barRect.anchoredPosition;
+        float targetY = bottomAnchoredY + Mathf.Max(contentInset, safeInset) / scale;
+        if (Mathf.Approximately(position.y, targetY)) return;
+
+        position.y = targetY;
         barRect.anchoredPosition = position;
     }
 

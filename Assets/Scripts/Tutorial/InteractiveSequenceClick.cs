@@ -243,8 +243,15 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
         // 1. 종료 시 복구할 원본 계층과 UI 배치 값을 저장함.
         buttonTransform.Capture(clickBtn);
 
-        // 2. 원본 좌표를 유지해야 하는 버튼은 독립적인 Canvas 정렬만 임시 적용함.
-        if (doClickBtn || suspendedBottomBarMenu >= 0)
+        // 2. 하단 탭과 마스크를 함께 올려서 강조 중에도 화면 경계에서 탭을 자름.
+        if (suspendedBottomBarMenu >= 0)
+        {
+            ContentFrameMask mask = clickBtn.GetComponentInParent<ContentFrameMask>();
+            buttonInput.Apply(mask != null ? mask.gameObject : clickBtn, TutorialSortingOrder);
+            return;
+        }
+
+        if (doClickBtn)
         {
             buttonInput.Apply(clickBtn, TutorialSortingOrder);
             return;
