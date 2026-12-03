@@ -17,6 +17,8 @@ public static class DreamCatcherHasher
 
         int[] feathers = { _DCfeather1, _DCfeather2, _DCfeather3 };
 
+        Array.Sort(feathers); // 깃털 종류를 오름차순으로 정렬하여 순서 무시
+
         sb.Append(string.Join(",", feathers)).Append("|");
 
         sb.Append(string.Join(",", _DCline)).Append("|");
