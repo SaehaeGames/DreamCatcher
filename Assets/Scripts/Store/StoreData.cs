@@ -173,7 +173,25 @@ public class StoreData : MonoBehaviour
         if (!Initialize()) return false;
         bool success = purchaseService.TryPurchase(id, out string error);
         LastPurchaseError = error;
-        if (success) RefreshProducts();
+        if (success) 
+        {
+            // 첫 구매 이벤트 상태 변경
+            if (goodsDataManager.GetFirstPurchaseEventState()
+                == FirstPurchaseEventState.None)
+            {
+                // 실과 특제먹이 제외
+                bool isExcluded =
+                    id == StorePurchaseService.SpecialFeedProductId ||
+                    (storeinfo_data.TryGetItem(id, out StoreInfo_Object item)
+                     && item.category == StoreItemCategory.Thread);
+
+                // 첫구매 업데이트
+                if (!isExcluded)
+                    goodsDataManager.UpdateFirstPurchaseEventState(FirstPurchaseEventState.Purchased);
+            }
+
+            RefreshProducts(); 
+        }
         else Debug.LogWarning("[StoreData] " + error, this);
         return success;
     }

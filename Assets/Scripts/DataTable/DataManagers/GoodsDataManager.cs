@@ -30,6 +30,7 @@ public class GoodsData
 /// <summary>보조도구의 레벨 저장과 조회, 구매할 다음 레벨의 검증을 담당합니다.</summary>
 public class GoodsDataManager
 {
+    public FirstPurchaseEventState firstPurchaseEventState;
     public List<GoodsData> dataList = new List<GoodsData>();
     private readonly JsonManager jsonManager = new JsonManager();
 
@@ -43,13 +44,18 @@ public class GoodsDataManager
     {
         dataList = jsonManager.LoadDefaultData<GoodsDataManager>(Constants.GoodsDataFile).dataList
             ?? new List<GoodsData>();
+        firstPurchaseEventState = FirstPurchaseEventState.None;
         if (saveImmediately) Save();
     }
 
     public void Load()
     {
-        dataList = jsonManager.LoadData<GoodsDataManager>(Constants.GoodsDataFile).dataList
-            ?? new List<GoodsData>();
+        GoodsDataManager loaded =
+        jsonManager.LoadData<GoodsDataManager>(Constants.GoodsDataFile);
+
+        dataList = loaded.dataList ?? new List<GoodsData>();
+
+        firstPurchaseEventState = loaded.firstPurchaseEventState;
     }
 
     public void Save() => jsonManager.SaveData(Constants.GoodsDataFile, this);
@@ -151,6 +157,7 @@ public class GoodsDataManager
             upgradedData.dataList.Add(new GoodsData(item.id, item.name, item.category,
                 MatchesCategory(item, category) ? product.level : item.level, item.interior_id));
         }
+        upgradedData.firstPurchaseEventState = firstPurchaseEventState;
         return true;
     }
 
@@ -162,5 +169,22 @@ public class GoodsDataManager
     public void ApplyPurchaseData(GoodsDataManager purchasedData)
     {
         dataList = purchasedData.dataList;
+        firstPurchaseEventState = purchasedData.firstPurchaseEventState;
+    }
+
+    public bool UpdateFirstPurchaseEventState(FirstPurchaseEventState _firstPurchaseEventState)
+    {
+        // 이미 첫 구매가 발생했다면 종료
+        if (firstPurchaseEventState != FirstPurchaseEventState.None)
+            return false;
+
+        firstPurchaseEventState = _firstPurchaseEventState;
+        Save();
+        return true;
+    }
+
+    public FirstPurchaseEventState GetFirstPurchaseEventState()
+    {
+        return firstPurchaseEventState;
     }
 }
