@@ -2,14 +2,14 @@
     "dataList": [
         {
             "id": "JS_6000",
-            "isStartChecked": true,
-            "isEndChecked": true,
-            "isClear": true,
+            "isStartChecked": false,
+            "isEndChecked": false,
+            "isClear": false,
             "questInfo_Id": "SO_6000"
         },
         {
             "id": "JS_6001",
-            "isStartChecked": true,
+            "isStartChecked": false,
             "isEndChecked": false,
             "isClear": false,
             "questInfo_Id": "SO_6001"
