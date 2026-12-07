@@ -30,6 +30,7 @@ public class GoodsData
 /// <summary>보조도구의 레벨 저장과 조회, 구매할 다음 레벨의 검증을 담당합니다.</summary>
 public class GoodsDataManager
 {
+    public FirstPurchaseEventState firstPurchaseEventState;
     public List<GoodsData> dataList = new List<GoodsData>();
     private readonly JsonManager jsonManager = new JsonManager();
 
@@ -43,6 +44,7 @@ public class GoodsDataManager
     {
         dataList = jsonManager.LoadDefaultData<GoodsDataManager>(Constants.GoodsDataFile).dataList
             ?? new List<GoodsData>();
+        firstPurchaseEventState = FirstPurchaseEventState.None;
         if (saveImmediately) Save();
     }
 
@@ -162,5 +164,16 @@ public class GoodsDataManager
     public void ApplyPurchaseData(GoodsDataManager purchasedData)
     {
         dataList = purchasedData.dataList;
+    }
+
+    public void UpdateFirstPurchaseEventState(FirstPurchaseEventState _firstPurchaseEventState)
+    {
+        firstPurchaseEventState = _firstPurchaseEventState;
+        Save();
+    }
+
+    public FirstPurchaseEventState GetFirstPurchaseEventState()
+    {
+        return firstPurchaseEventState;
     }
 }
