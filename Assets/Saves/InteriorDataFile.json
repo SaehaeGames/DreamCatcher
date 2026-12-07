@@ -51,7 +51,7 @@
         {
             "id": "JS_4008",
             "isHaving": true,
-            "isAdjusting": false,
+            "isAdjusting": true,
             "storeinfo_id": "SO_4011"
         },
         {
@@ -62,8 +62,8 @@
         },
         {
             "id": "JS_4010",
-            "isHaving": true,
-            "isAdjusting": true,
+            "isHaving": false,
+            "isAdjusting": false,
             "storeinfo_id": "SO_4013"
         },
         {
