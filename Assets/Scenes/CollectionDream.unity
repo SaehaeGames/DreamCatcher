@@ -8813,16 +8813,16 @@ MonoBehaviour:
   - {fileID: 21300000, guid: fe2eaa36ce32ffb4f8cf68a4061b311c, type: 3}
   - {fileID: 21300000, guid: b62bb01dcceaf46419d4269572056242, type: 3}
   - {fileID: 21300000, guid: 156177fdad4557f47adb18042f60157e, type: 3}
-  - {fileID: 0}
+  - {fileID: 21300000, guid: 9f2ddd78d0e6e2345b28c01d5376d06c, type: 3}
   - {fileID: 21300000, guid: 2db47550c50f55441b6d19fb597cbefe, type: 3}
   - {fileID: 21300000, guid: 05902aca8fd245347a06f4efa516f77e, type: 3}
   - {fileID: 21300000, guid: 7e3ef971bab9f5b479e973fa5198c06b, type: 3}
   - {fileID: 21300000, guid: 3a14c47c7c4b369418c3e5f6d04b4fcc, type: 3}
   - {fileID: 21300000, guid: 7e3ef971bab9f5b479e973fa5198c06b, type: 3}
   - {fileID: 21300000, guid: bc6a2d36f51bfc546995f38e77427d8a, type: 3}
-  - {fileID: 0}
+  - {fileID: 21300000, guid: 7e3ef971bab9f5b479e973fa5198c06b, type: 3}
   - {fileID: 21300000, guid: 13ae970926824ef478b2cb5518e3ad5c, type: 3}
-  - {fileID: 0}
+  - {fileID: 21300000, guid: 30befd8d47f543549a7fc7886fb748bb, type: 3}
   - {fileID: 21300000, guid: c0b68c5b98a4ae04193ae798f60e0031, type: 3}
   - {fileID: 21300000, guid: 1322016699bce08489cab4866a67883b, type: 3}
   - {fileID: 21300000, guid: 402b0e3f922a14041a5c85b7005e8d4d, type: 3}
@@ -8851,6 +8851,7 @@ MonoBehaviour:
   secondDreamImgs:
   - {fileID: 21300000, guid: 22061a1b4266313478f4742b32402238, type: 3}
   - {fileID: 21300000, guid: 9f7a577398b9da34989e5f291510aea6, type: 3}
+  - {fileID: 21300000, guid: c669f1ed6535dc24f82f4da3e98298c0, type: 3}
   - {fileID: 21300000, guid: 79623386875891646a0114544ac03434, type: 3}
 --- !u!1001 &1508375852
 PrefabInstance:
