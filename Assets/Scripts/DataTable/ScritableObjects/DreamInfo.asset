@@ -156,7 +156,7 @@ MonoBehaviour:
     feather2: "\uB531\uC0C8"
     feather3: "\uC720\uB9AC\uB531\uC0C8"
     bead: 0
-    secondImageIndex: -1
+    secondImageIndex: 2
   - id: SO_2016
     name: "\uC790\uC5F0\uC7AC\uD574\uAC00 \uC77C\uC5B4\uB098\uB294 \uAFC8"
     kind: "\uC790\uC5F0"
@@ -219,7 +219,7 @@ MonoBehaviour:
     feather2: "\uB3D9\uACE0\uBE44"
     feather3: "\uC720\uB9AC\uB531\uC0C8"
     bead: 1
-    secondImageIndex: 2
+    secondImageIndex: 3
   - id: SO_2023
     name: "\uD654\uC0B4\uC5D0 \uB9DE\uB294 \uAFC8"
     kind: "\uC778\uAC04"
