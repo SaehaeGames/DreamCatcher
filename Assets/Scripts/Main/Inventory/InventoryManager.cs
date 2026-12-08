@@ -3,7 +3,6 @@ using System.IO;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
-using static UnityEditor.Progress;
 
 public class InventoryManager : MonoBehaviour
 {
@@ -53,7 +52,7 @@ public class InventoryManager : MonoBehaviour
     {
         //인벤토리 열 때마다 세팅하는 함수
         int maxCount = CheckItemMaximum();
-        FillItemSlotIfNeeded(10);//나중에 매개변수 maxCount로 수정
+        FillItemSlotIfNeeded(50);//나중에 매개변수 maxCount로 수정
         UpdateInventory();
     }
 
@@ -143,6 +142,12 @@ public class InventoryManager : MonoBehaviour
 
             if (count > 0)
             {
+                if (listCnt >= itemList.Count)
+                {
+                    Debug.LogWarning("[Inventory] 인벤토리 슬롯이 부족합니다. 깃털 등록 중단");
+                    break;
+                }
+
                 GameObject slot=itemList[listCnt];
                 slot.SetActive(true);
                 slot.GetComponent<InventoryItemSlot>().SetSlotFeather(this, featherDataManager.featherDataList[i], ItemImages[i], birdInfoDatalist[i].name, "", count);
@@ -153,6 +158,13 @@ public class InventoryManager : MonoBehaviour
         //드림캐쳐
         for (int i = 0; i<dreamCatcherInventoryDataManager.GetDreamCatcherInventoryDataListCount(); i++)
         {
+            // [추가] 남은 슬롯이 없다면 더 이상 등록하지 않음
+            if (listCnt >= itemList.Count)
+            {
+                Debug.LogWarning("[Inventory] 인벤토리 슬롯이 부족합니다. 드림캐쳐 등록 중단");
+                break;
+            }
+
             GameObject slot = itemList[listCnt];
             slot.SetActive(true);
             if(playerDataManager.GetCurrentScene() == TUTORIALSCENE)
