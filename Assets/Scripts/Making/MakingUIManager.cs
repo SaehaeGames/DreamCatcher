@@ -365,6 +365,7 @@ public class MakingUIManager : MonoBehaviour
         for (int i = 0; i < 3; i++)
         {
             featherDecos[i].transform.GetChild(3).gameObject.gameObject.SetActive(false);
+            featherDecos[i].GetComponent<FeatherDrop>().SetIsEmpty(true);
         }
         // 제작 시작 상태 업데이트
         EndMakingFeather();

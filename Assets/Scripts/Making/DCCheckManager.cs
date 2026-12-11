@@ -23,8 +23,6 @@ public class DCCheckManager : MonoBehaviour
     public UnityAction gemActive;
     public UnityAction<int> beadActive;
 
-    //public BirdCSV birdCSV;
-
     // 보석
     public GameObject gem;
 
@@ -42,8 +40,6 @@ public class DCCheckManager : MonoBehaviour
     public GameObject completeDCImg;
     private DreamCatcher myDreamCatcher = null;
 
-    //(임시)드림캐쳐 레벨 도감 제작용
-    //public DreamCatcher colDreamCatcher;
     //(임시)테스트용
     public Text testTxt;
 
