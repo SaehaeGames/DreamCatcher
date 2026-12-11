@@ -6,6 +6,7 @@ public class StainEraser : MonoBehaviour
 {
     [Header("얼룩")]
     [SerializeField] private Image stainImage;
+    [SerializeField] private string stainSpritePath;
 
     [Header("지우개 설정")]
     [SerializeField, Min(1)]
@@ -13,9 +14,6 @@ public class StainEraser : MonoBehaviour
 
     [SerializeField, Range(0f, 1f)]
     private float eraseThreshold = 0.7f;
-
-    [Header("커서 관리")]
-    [SerializeField] private QuestUIController questUIController;
 
     // 얼룩이 설정 비율만큼 지워졌을 때 호출
     public event Action OnErased;
@@ -37,20 +35,24 @@ public class StainEraser : MonoBehaviour
 
     private void Awake()
     {
-        questUIController = this.transform.parent.parent.GetComponent<QuestUIController>();
-        
         if (stainImage == null)
             stainImage = GetComponent<Image>();
 
-        if (stainImage == null || stainImage.sprite == null)
-        {
-            Debug.LogError("StainEraser: 얼룩 Image 또는 Sprite가 없습니다.", this);
-            enabled = false;
-            return;
-        }
+        if (stainImage != null && stainImage.sprite == null && !string.IsNullOrEmpty(stainSpritePath))
+            stainImage.sprite = Resources.Load<Sprite>(stainSpritePath);
 
-        // 스프라이트가 아틀라스에 들어가 있어도
-        // 실제 스프라이트 영역만 복사한다.
+        if (stainImage == null || stainImage.sprite == null || !stainImage.sprite.texture.isReadable)
+        {
+            if (stainImage != null && stainImage.sprite == null)
+                stainImage.enabled = false;
+
+            Debug.LogError($"얼룩에 읽을 수 있는 Sprite가 필요합니다. ({stainSpritePath})", this);
+            enabled = false;
+        }
+    }
+
+    private void CreateEditableSprite()
+    {
         Sprite sourceSprite = stainImage.sprite;
         Texture2D sourceTexture = sourceSprite.texture;
         Rect textureRect = sourceSprite.textureRect;
@@ -73,19 +75,15 @@ public class StainEraser : MonoBehaviour
         int startX = Mathf.RoundToInt(textureRect.x);
         int startY = Mathf.RoundToInt(textureRect.y);
 
-        pixels = new Color32[width * height];
-
-        for (int y = 0; y < height; y++)
+        if (width == sourceTexture.width && height == sourceTexture.height)
         {
-            for (int x = 0; x < width; x++)
-            {
-                int sourceIndex = (startY + y) * sourceTexture.width
-                               + (startX + x);
-
-                int targetIndex = y * width + x;
-
-                pixels[targetIndex] = sourcePixels[sourceIndex];
-            }
+            pixels = sourcePixels;
+        }
+        else
+        {
+            pixels = new Color32[width * height];
+            for (int y = 0; y < height; y++)
+                Array.Copy(sourcePixels, (startY + y) * sourceTexture.width + startX, pixels, y * width, width);
         }
 
         for (int i = 0; i < pixels.Length; i++)
@@ -113,7 +111,7 @@ public class StainEraser : MonoBehaviour
         Vector2 screenPosition,
         Camera eventCamera)
     {
-        if (!canErase || isErased || !gameObject.activeInHierarchy)
+        if (!canErase || isErased || !isActiveAndEnabled)
             return;
 
         RectTransform rectTransform = stainImage.rectTransform;
@@ -137,6 +135,9 @@ public class StainEraser : MonoBehaviour
             hasPreviousPosition = false;
             return;
         }
+
+        if (runtimeSprite == null)
+            CreateEditableSprite();
 
         Vector2 currentPosition = new Vector2(
             u * (eraseTexture.width - 1),

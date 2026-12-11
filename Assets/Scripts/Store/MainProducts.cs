@@ -164,6 +164,12 @@ public class MainProducts : MonoBehaviour
         public Image image;
         [Tooltip("보조도구는 레벨 순서, 장식은 Default / Sea / Star 순서입니다.")]
         public Sprite[] sprites;
+        [SerializeField, Tooltip("직접 연결하지 않은 바다 장식의 Resources 경로")]
+        private string seaSpritePath;
+        [SerializeField, Tooltip("직접 연결하지 않은 별 장식의 Resources 경로")]
+        private string starSpritePath;
+        private string loadedPath;
+        private Sprite loadedSprite;
 
         /// <summary>저장 목록의 위치가 아니라 상품의 레벨 또는 테마로 Sprite를 선택합니다.</summary>
         public bool TryGetSprite(StoreInfo_Object product, out Sprite sprite)
@@ -171,6 +177,7 @@ public class MainProducts : MonoBehaviour
             sprite = null;
             if (product == null || product.category != category || sprites == null) return false;
             int index;
+            string path = null;
             if (category == StoreItemCategory.Rack || InteriorDataManager.IsDevelopmentCategory(category))
             {
                 // 현재 보조도구는 기본 테마의 레벨 이미지입니다. 새 테마를 기본 이미지로 잘못 표시하지 않습니다.
@@ -182,14 +189,28 @@ public class MainProducts : MonoBehaviour
                 switch (product.theme)
                 {
                     case ItemTheme.Default: index = 0; break;
-                    case ItemTheme.Sea: index = 1; break;
-                    case ItemTheme.Star: index = 2; break;
+                    case ItemTheme.Sea: index = 1; path = seaSpritePath; break;
+                    case ItemTheme.Star: index = 2; path = starSpritePath; break;
                     default: return false;
                 }
             }
-            if (index < 0 || index >= sprites.Length || sprites[index] == null) return false;
+            if (index < 0 || index >= sprites.Length) return false;
             sprite = sprites[index];
-            return true;
+            if (sprite != null)
+            {
+                loadedSprite = null;
+                loadedPath = null;
+                return true;
+            }
+
+            if (string.IsNullOrEmpty(path)) return false;
+            if (loadedPath != path || loadedSprite == null)
+            {
+                loadedSprite = Resources.Load<Sprite>(path);
+                loadedPath = path;
+            }
+            sprite = loadedSprite;
+            return sprite != null;
         }
 
         /// <summary>검증한 Sprite가 실제 표시와 다를 때만 Image를 변경합니다.</summary>

@@ -9,20 +9,28 @@ public class BirdSelect : MonoBehaviour
     [Space]
     [Header("[Bird Image]")]
     public Sprite[] birdImage; // 새 몸통 이미지 배열
+    [SerializeField] private string[] birdImagePaths;
     public Sprite[] birdFeatherImage;  // 새 깃털 이미지 배열
 
     public void ChangeBirdImage(GameObject rackBird, int birdNumber)
     {
         // 새 몸통과 깃털의 이미지를 바꾸는 함수
 
-        if (rackBird == null || birdNumber < 0 || birdNumber >= birdImage.Length)
+        if (rackBird == null || birdNumber < 0 || birdImage == null || birdNumber >= birdImage.Length)
         {
             Debug.LogError($"[BirdSelect] 잘못된 새 이미지 요청입니다. birdNumber: {birdNumber}");
             return;
         }
 
-        Image rackBirdImage = rackBird.GetComponent<Image>();
-        rackBirdImage.sprite = birdImage[birdNumber];   // 새 몸통 이미지 변경
+        Sprite body = birdImage[birdNumber];
+        if (body == null && birdImagePaths != null && birdNumber < birdImagePaths.Length
+            && !string.IsNullOrEmpty(birdImagePaths[birdNumber]))
+        {
+            body = Resources.Load<Sprite>(birdImagePaths[birdNumber]);
+            if (body == null)
+                Debug.LogError($"[BirdSelect] 새 몸통 이미지를 찾을 수 없습니다: {birdImagePaths[birdNumber]}", this);
+        }
+        rackBird.GetComponent<Image>().sprite = body;
 
         Image featherImage = rackBird.transform.GetChild(0).GetComponent<Image>();
         Sprite featherSprite = birdNumber < birdFeatherImage.Length

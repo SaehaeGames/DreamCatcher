@@ -55,7 +55,7 @@ public class QuestUIController : MonoBehaviour,
 
     private void Awake()
     {
-        stainErasers = stains.GetComponentsInChildren<StainEraser>();
+        stainErasers = stains.GetComponentsInChildren<StainEraser>(true);
 
         eraserInputArea.SetActive(false);
         eraserCursor.gameObject.SetActive(false);

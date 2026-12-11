@@ -125,21 +125,38 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   birdImage:
   - {fileID: 21300000, guid: d3546881f013a144d9a90df1a1df01b7, type: 3}
-  - {fileID: 21300000, guid: 18ed28d9a7092b444b4273e005af8940, type: 3}
-  - {fileID: 21300000, guid: 20510adc2e034734eac7d006233e39ed, type: 3}
-  - {fileID: 21300000, guid: ae91ce9ea1ede7c498f2bdc67601352c, type: 3}
-  - {fileID: 21300000, guid: 67d1ace5355f0f24292633e8963c9243, type: 3}
-  - {fileID: 21300000, guid: 9f2d0224cd777d34abe4810767a66b6a, type: 3}
-  - {fileID: 21300000, guid: 0ad8769bc5c830d4ab8879d808d7485c, type: 3}
-  - {fileID: 21300000, guid: 7329266b81a16c3439345011803dc008, type: 3}
-  - {fileID: 21300000, guid: 31fbcec4aca386046b42d7f3a3ca3ec0, type: 3}
-  - {fileID: 21300000, guid: a975f15ba5416874794731980c117568, type: 3}
-  - {fileID: 21300000, guid: 11baa6255eef93a489467076e9e68b97, type: 3}
-  - {fileID: 21300000, guid: 625fa4efb71c5ce49b1db6198ebf4098, type: 3}
-  - {fileID: 21300000, guid: 92465cd185bdecf41acfbf34a7880b77, type: 3}
-  - {fileID: 21300000, guid: fcaed9e6c401f8b4aa9e11368498e550, type: 3}
-  - {fileID: 21300000, guid: 5d65df22223c1df4f847ba9b85321c98, type: 3}
-  - {fileID: 21300000, guid: b8459d6293da5354baa0f8933f65a75b, type: 3}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  birdImagePaths:
+  - ""
+  - "Bird/Body/염주비둘기"
+  - "Bird/Body/공작비둘기"
+  - "Bird/Body/양비둘기"
+  - "Bird/Body/딱새"
+  - "Bird/Body/동고비"
+  - "Bird/Body/유리딱새"
+  - "Bird/Body/솔딱새"
+  - "Bird/Body/청딱따구리"
+  - "Bird/Body/까막딱다구"
+  - "Bird/Body/오색딱따구리"
+  - "Bird/Body/까마귀"
+  - "Bird/Body/올빼미"
+  - "Bird/Body/매"
+  - "Bird/Body/독수리"
+  - "Bird/Body/흰올빼미"
   birdFeatherImage:
   - {fileID: 21300000, guid: 9ab58fa02a1f4684eac044d43df035ae, type: 3}
   - {fileID: 21300000, guid: 2f3fed400ada1b04aaf615063ac4b4fb, type: 3}

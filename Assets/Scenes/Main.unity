@@ -6685,9 +6685,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   stainImage: {fileID: 249321310}
+  stainSpritePath: CharonItem/물감2
   brushRadiusPixels: 80
   eraseThreshold: 0.7
-  questUIController: {fileID: 0}
 --- !u!114 &249321310
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6708,7 +6708,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 4aad0db78cd422a4c93e8a8bed3ad8d2, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -10352,9 +10352,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   stainImage: {fileID: 406753939}
+  stainSpritePath: CharonItem/물감5
   brushRadiusPixels: 80
   eraseThreshold: 0.7
-  questUIController: {fileID: 0}
 --- !u!114 &406753939
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -10375,7 +10375,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 67e6fd45096aed64ab43dbd6a7e86830, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -20601,9 +20601,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   stainImage: {fileID: 851203198}
+  stainSpritePath: CharonItem/물감4
   brushRadiusPixels: 80
   eraseThreshold: 0.7
-  questUIController: {fileID: 0}
 --- !u!114 &851203198
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -20624,7 +20624,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 675e4f7ac7198e148a7cad88a3f5de01, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -22307,9 +22307,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   stainImage: {fileID: 880677121}
+  stainSpritePath: CharonItem/물감1
   brushRadiusPixels: 80
   eraseThreshold: 0.7
-  questUIController: {fileID: 0}
 --- !u!114 &880677121
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -22330,7 +22330,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 05871f74219bfab4081cd7d3c39d1d54, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -50698,9 +50698,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   stainImage: {fileID: 2125640831}
+  stainSpritePath: CharonItem/물감3
   brushRadiusPixels: 80
   eraseThreshold: 0.7
-  questUIController: {fileID: 0}
 --- !u!114 &2125640831
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -50721,7 +50721,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 2eac2f2c6e318ec49acfd3ee938a79da, type: 3}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
