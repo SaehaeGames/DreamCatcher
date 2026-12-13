@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 /// <summary>
 /// 지정한 오브젝트의 유효한 드래그 완료를 기다리며 화살표와 입력 대상의 표시 계층을 임시로 조정함.
@@ -9,7 +8,7 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
 {
     [Header("화살표 강조 ON/OFF")]
     [SerializeField] private bool highlightArrowOnOff;
-    [SerializeField] private Sprite arrowImg;
+    [SerializeField] private ArrowDirection arrowDirection;
 
     [Header("클릭/드래그 대상-입력")]
     [SerializeField] private GameObject dragObj;
@@ -38,13 +37,16 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
         // 4. 화살표 사용 여부에 따라 판정 대상을 오버레이 또는 UI Canvas 아래에 배치함.
         if (highlightArrowOnOff)
         {
-            if (!SetupArrowHighlight())
+            TutorialArrow arrow = SetupArrowHighlight();
+            if (arrow == null)
             {
                 return;
             }
 
-            dragObj.transform.SetParent(runtime.Arrow.transform, true);
-            runtime.DragHandler.SetTargetParent(runtime.Arrow.transform);
+            // 입력 차단 패널 위로 드래그 오브젝트와 드롭 대상을 함께 옮긴 뒤 화살표를 표시함
+            dragObj.transform.SetParent(runtime.ArrowLayer.transform, true);
+            runtime.DragHandler.SetTargetParent(runtime.ArrowLayer.transform);
+            arrow.Show(dragObj.transform as RectTransform, arrowDirection);
             return;
         }
 
@@ -54,6 +56,7 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
             return;
         }
 
+        // 강조를 생략한 단계에서는 드래그 오브젝트를 그대로 두고 드롭 대상만 캔버스로 이동함
         runtime.DragHandler.SetTargetParent(runtime.UiCanvas.transform);
     }
 
@@ -64,6 +67,7 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
     {
         if (HasCompletedDrag())
         {
+            // 씬 이동 없이 단계를 전환하도록 다음 씬을 None으로 지정함
             pipeline.SetSceneState(SceneState.None);
             pipeline.MoveToNextSequence();
         }
@@ -81,20 +85,16 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
             runtime.DragHandler.ClearTargetConfiguration();
         }
 
-        // 2. 화살표 아래로 옮긴 실제 드래그 오브젝트를 원래 부모와 형제 순서로 되돌림.
+        // 2. 오버레이로 옮긴 실제 드래그 오브젝트를 원래 부모와 형제 순서로 되돌림.
         runtime.DragObjectHierarchy.Restore();
 
-        // 3. 이 단계가 사용한 오버레이 이미지를 지우고 강조 UI를 끔.
-        if (runtime.ArrowImage != null)
+        // 3. 이 단계가 사용한 강조 UI를 끔.
+        if (runtime.ArrowLayer != null)
         {
-            runtime.ArrowImage.sprite = null;
+            runtime.ArrowLayer.SetActive(false);
         }
 
-        if (runtime.Arrow != null)
-        {
-            runtime.Arrow.SetActive(false);
-        }
-
+        // 강조 중에 차단했던 배경 UI의 입력을 다시 허용함
         if (runtime.BlockPanel != null)
         {
             runtime.BlockPanel.SetActive(false);
@@ -109,12 +109,14 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
     /// </summary>
     private bool TryResolveDragTarget()
     {
+        // 드래그 대상 누락과 판정 컴포넌트 누락을 구분해 설정 오류를 보고함
         if (dragObj == null)
         {
             Debug.LogError($"[InteractiveSequenceDrag] {gameObject.name}의 dragObj가 설정되지 않았습니다.");
             return false;
         }
 
+        // 입력 결과를 확인할 때 매번 컴포넌트를 검색하지 않도록 참조를 보관함
         runtime.DragHandler = dragObj.GetComponent<InteractiveDragObj>();
         if (runtime.DragHandler != null)
         {
@@ -130,10 +132,12 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
     /// </summary>
     private void ResolveSharedReferences()
     {
+        // 현재 단계의 공용 캔버스와 오버레이를 각각 조회함
         runtime.Context = TutorialContext.Get(this);
         runtime.UiCanvas = runtime.Context != null ? runtime.Context.UiCanvas : null;
         runtime.Overlay = runtime.Context != null ? runtime.Context.TutorialOverlay : null;
 
+        // 공유 참조가 없는 항목만 씬에서 태그로 검색함
         if (runtime.UiCanvas == null)
         {
             runtime.UiCanvas = FindObjectWithTag(Constants.Tag_UICanvas);
@@ -148,42 +152,38 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
     /// <summary>
     /// TutorialOverlay의 화살표와 차단 패널을 찾아 현재 단계의 강조 연출을 시작함.
     /// </summary>
-    private bool SetupArrowHighlight()
+    private TutorialArrow SetupArrowHighlight()
     {
         // 1. 공용 오버레이와 이름이 고정된 자식 오브젝트를 확인함.
         if (runtime.Overlay == null)
         {
             Debug.LogError($"[InteractiveSequenceDrag] {gameObject.name}: TutorialOverlay를 찾을 수 없습니다.");
-            return false;
+            return null;
         }
 
-        Transform arrowTransform = runtime.Overlay.transform.Find("ArrowImage");
+        Transform arrowLayer = runtime.Overlay.transform.Find("ArrowImage");
+        // 차단 패널은 오버레이에 지정된 BlockPanal 표기로 검색함
         Transform blockTransform = runtime.Overlay.transform.Find("BlockPanal");
-        if (arrowTransform == null || blockTransform == null)
+        if (arrowLayer == null || blockTransform == null)
         {
             Debug.LogError($"[InteractiveSequenceDrag] {runtime.Overlay.name}: ArrowImage 또는 BlockPanal이 없습니다.");
-            return false;
+            return null;
         }
 
-        runtime.Arrow = arrowTransform.gameObject;
-        runtime.BlockPanel = blockTransform.gameObject;
-        runtime.ArrowImage = runtime.Arrow.GetComponent<Image>();
-        runtime.ArrowAnimator = runtime.Arrow.GetComponent<Animator>();
-
-        // 2. 화살표 연출에 필요한 UI 컴포넌트를 검사함.
-        if (runtime.ArrowImage == null || runtime.ArrowAnimator == null)
+        // 강조를 시작하기 전에는 화살표가 꺼져 있을 수 있어 비활성 자식도 포함함
+        TutorialArrow arrow = arrowLayer.GetComponentInChildren<TutorialArrow>(true);
+        if (arrow == null)
         {
-            Debug.LogError("[InteractiveSequenceDrag] ArrowImage의 Image 또는 Animator가 없습니다.");
-            return false;
+            Debug.LogError("[InteractiveSequenceDrag] ArrowImage의 TutorialArrow가 없습니다.");
+            return null;
         }
 
-        // 3. 입력 차단 패널과 화살표를 켜고 현재 단계의 이미지를 적용함.
+        // 단계 종료 시 비활성화할 두 오브젝트를 저장하고 배경 입력을 차단함
+        runtime.ArrowLayer = arrowLayer.gameObject;
+        runtime.BlockPanel = blockTransform.gameObject;
         runtime.BlockPanel.SetActive(true);
-        runtime.Arrow.SetActive(true);
-        runtime.ArrowImage.sprite = arrowImg;
-        runtime.ArrowAnimator.enabled = true;
-        runtime.ArrowAnimator.Play("blinkArrow");
-        return true;
+        runtime.ArrowLayer.SetActive(true);
+        return arrow;
     }
 
     /// <summary>
@@ -191,6 +191,7 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
     /// </summary>
     private bool HasCompletedDrag()
     {
+        // 판정 컴포넌트가 없거나 드래그를 다시 시도하는 동안에는 다음 단계로의 진행을 보류함
         return runtime.DragHandler != null && runtime.DragHandler.GetObjectDraged();
     }
 
@@ -199,6 +200,7 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
     /// </summary>
     private static GameObject FindObjectWithTag(string tag)
     {
+        // 태그가 비어 있거나 공백뿐이면 검색을 생략하고 null을 반환함
         if (string.IsNullOrWhiteSpace(tag))
         {
             return null;
@@ -206,10 +208,12 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
 
         try
         {
+            // 유효한 태그로 활성 오브젝트를 검색함
             return GameObject.FindGameObjectWithTag(tag);
         }
         catch (UnityException)
         {
+            // 등록되지 않은 태그의 예외도 검색 실패로 처리함
             return null;
         }
     }
@@ -222,10 +226,8 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
         public TutorialContext Context;
         public GameObject UiCanvas;
         public GameObject Overlay;
-        public GameObject Arrow;
+        public GameObject ArrowLayer;
         public GameObject BlockPanel;
-        public Image ArrowImage;
-        public Animator ArrowAnimator;
         public InteractiveDragObj DragHandler;
         public TransformHierarchySnapshot DragObjectHierarchy;
     }
@@ -245,6 +247,7 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
         /// </summary>
         public void Capture(Transform targetTransform)
         {
+            // 오버레이로 옮긴 뒤에도 기존 UI의 표시 순서를 되찾을 수 있도록 형제 인덱스를 기록함
             target = targetTransform;
             parent = targetTransform.parent;
             siblingIndex = targetTransform.GetSiblingIndex();
@@ -256,11 +259,13 @@ public class InteractiveSequenceDrag : InteractiveSequenceBase
         /// </summary>
         public void Restore()
         {
+            // 계층 저장 전에 단계 진입이 중단되었거나 대상이 파괴되었다면 복원을 생략함
             if (!captured || target == null)
             {
                 return;
             }
 
+            // 월드 좌표를 유지하며 부모를 복구하고 현재 자식 수에 맞춰 형제 순서를 제한함
             target.SetParent(parent, true);
             if (parent != null)
             {

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -10,6 +11,8 @@ public class FeatherDrag : MonoBehaviour, IDragHandler, IEndDragHandler, IBeginD
     public Sprite[] beadsImg;
     private int itemcnt = 0;
     private FeatherDrop decoObj;
+
+    public event Action PlacementCompleted;
 
     // 매니저
     private DCCheckManager DCManager;
@@ -25,6 +28,7 @@ public class FeatherDrag : MonoBehaviour, IDragHandler, IEndDragHandler, IBeginD
         featherData = GameManager.instance.featherDataManager;
         makingUiManager = GameObject.FindGameObjectWithTag("CreateManager").GetComponent<MakingUIManager>();
     }
+
     // Start is called before the first frame update
     void Start()
     {
@@ -57,38 +61,46 @@ public class FeatherDrag : MonoBehaviour, IDragHandler, IEndDragHandler, IBeginD
     {
         transform.SetParent(startParent);
         transform.localPosition = Vector3.zero;
-        if (eventData.pointerCurrentRaycast.gameObject.CompareTag("Deco"))
+
+        GameObject dropTarget = eventData.pointerCurrentRaycast.gameObject;
+        if (dropTarget == null || !dropTarget.CompareTag("Deco"))
         {
-            decoObj = eventData.pointerCurrentRaycast.gameObject.GetComponent<FeatherDrop>();
-            if(decoObj.GetIsEmpty())
-            {
-                decoObj.SetIsEmpty(false);
-
-                itemcnt--;
-                if (itemcnt < 1)
-                {
-                    this.transform.parent.gameObject.SetActive(false);
-                }
-                else if (itemcnt == 1)
-                {
-                    startParent.transform.GetChild(0).gameObject.SetActive(false);
-                }
-                else if (itemcnt > 1)
-                {
-                    startParent.transform.GetChild(0).gameObject.GetComponent<Text>().text = "X" + itemcnt;
-                }
-                // 제작 시작 알림
-                makingUiManager.StartMakingFeather();
-
-                // 깃털 데이터 저장
-                DCManager.UpdateFeather(eventData.pointerCurrentRaycast.gameObject.GetComponent<FeatherDrop>().decoNum, this.featherNum);
-                // 해당장식 깃털 변경
-                GameObject.FindGameObjectWithTag("AudioManager").GetComponent<EffectChange>().PlayEffect_MakingOrFeather();   //제작, 선긋기 효과음
-                eventData.pointerCurrentRaycast.gameObject.transform.GetChild(3).GetComponent<Image>().sprite = this.gameObject.GetComponent<Image>().sprite;
-                eventData.pointerCurrentRaycast.gameObject.transform.GetChild(3).gameObject.SetActive(true);
-                eventData.pointerCurrentRaycast.gameObject.transform.GetChild(1).gameObject.GetComponent<Image>().sprite = beadsImg[MakingUIManager.colorNumber];
-                eventData.pointerCurrentRaycast.gameObject.transform.GetChild(2).gameObject.GetComponent<Image>().sprite = beadsImg[MakingUIManager.colorNumber];
-            }
+            return;
         }
+
+        decoObj = dropTarget.GetComponent<FeatherDrop>();
+        if (decoObj == null || !decoObj.GetIsEmpty())
+        {
+            return;
+        }
+
+        decoObj.SetIsEmpty(false);
+        itemcnt--;
+        if (itemcnt < 1)
+        {
+            this.transform.parent.gameObject.SetActive(false);
+        }
+        else if (itemcnt == 1)
+        {
+            startParent.transform.GetChild(0).gameObject.SetActive(false);
+        }
+        else if (itemcnt > 1)
+        {
+            startParent.transform.GetChild(0).gameObject.GetComponent<Text>().text = "X" + itemcnt;
+        }
+
+        // 제작 시작 알림
+        makingUiManager.StartMakingFeather();
+
+        // 깃털 데이터 저장
+        DCManager.UpdateFeather(decoObj.decoNum, featherNum);
+        // 해당장식 깃털 변경
+        GameObject.FindGameObjectWithTag("AudioManager").GetComponent<EffectChange>().PlayEffect_MakingOrFeather();   //제작, 선긋기 효과음
+        dropTarget.transform.GetChild(3).GetComponent<Image>().sprite = this.gameObject.GetComponent<Image>().sprite;
+        dropTarget.transform.GetChild(3).gameObject.SetActive(true);
+        dropTarget.transform.GetChild(1).GetComponent<Image>().sprite = beadsImg[MakingUIManager.colorNumber];
+        dropTarget.transform.GetChild(2).GetComponent<Image>().sprite = beadsImg[MakingUIManager.colorNumber];
+
+        PlacementCompleted?.Invoke();
     }
 }
