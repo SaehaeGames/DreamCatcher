@@ -57,6 +57,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
         // 1. 클릭 대상과 클릭 완료 상태를 전달할 InteractiveButton을 검사함.
         if (!TryPrepareClickTarget())
         {
+            // 클릭을 감지할 수 없으면 버튼 배치와 입력 설정을 변경하기 전에 초기화를 중단함
             return;
         }
 
@@ -78,6 +79,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
     {
         if (runtime.InteractiveButton != null && runtime.InteractiveButton.GetButtonClicked())
         {
+            // 다음 단계로 넘어가기 전에 씬 이동 설정을 파이프라인에 전달함
             pipeline.SetSceneState(GetNextSceneState());
             pipeline.MoveToNextSequence();
         }
@@ -105,6 +107,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
     /// </summary>
     private bool TryPrepareClickTarget()
     {
+        // 클릭 대상이 없으면 컴포넌트를 조회하기 전에 설정이 누락된 시퀀스 이름을 기록함
         if (clickBtn == null)
         {
             Debug.LogError($"[InteractiveSequenceClick] {gameObject.name}의 clickBtn이 설정되지 않았습니다.");
@@ -130,10 +133,12 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
     {
         // 1. TutorialManager가 캐시한 Context에서 대사창과 UI Canvas를 우선 가져옴.
         runtime.Context = TutorialContext.Get(this);
+        // 컨텍스트 자체가 없을 때만 씬에서 대사창을 직접 검색함
         runtime.ScriptBox = runtime.Context != null
             ? runtime.Context.ScriptBox
             : FindObjectOfType<ScriptBox>();
 
+        // 컨텍스트가 있어도 UI 캔버스 참조가 비어 있으면 태그로 검색함
         runtime.UiCanvas = runtime.Context != null ? runtime.Context.UiCanvas : null;
         if (runtime.UiCanvas == null)
         {
@@ -157,11 +162,13 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
     /// </summary>
     private void InitializeStepState()
     {
+        // 부모 아래 첫 번째 자식인 경우에만 이전 대사창을 비활성화함
         if (transform.GetSiblingIndex() == 0 && runtime.ScriptBox != null)
         {
             runtime.ScriptBox.ScriptBoxOnOff(false);
         }
 
+        // 같은 버튼을 연속으로 사용하는 단계에서도 새 클릭을 기다리도록 초기화함
         runtime.InteractiveButton.SetButtonClicked(false);
     }
 
@@ -174,9 +181,11 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
         if (highlightArrowOnOff)
         {
             TutorialArrow arrow = SetupArrowHighlight();
+            // 화살표와 입력 차단 패널이 준비된 경우에만 대상 버튼을 강조함
             if (arrow != null)
             {
                 SetClickButtonToOverlay();
+                // 버튼 내부에 대상 그래픽이 있으면 그 경계를, 없으면 버튼의 경계를 화살표 기준으로 사용함
                 var graphic = clickBtn.GetComponent<UnityEngine.UI.Button>().targetGraphic;
                 RectTransform target = graphic != null && graphic.transform.IsChildOf(clickBtn.transform)
                     ? graphic.rectTransform
@@ -220,6 +229,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
             return null;
         }
 
+        // 꺼져 있는 화살표까지 검색해 활성화 전에 구성 요소를 확인함
         TutorialArrow arrow = arrowLayer.GetComponentInChildren<TutorialArrow>(true);
         if (arrow == null)
         {
@@ -227,6 +237,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
             return null;
         }
 
+        // 필수 참조를 모두 확인한 뒤 화살표와 차단 패널을 함께 활성화함
         overlay.ArrowLayer = arrowLayer.gameObject;
         overlay.Block = blockTransform.gameObject;
         overlay.ArrowLayer.SetActive(true);
@@ -247,10 +258,12 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
         if (suspendedBottomBarMenu >= 0)
         {
             ContentFrameMask mask = clickBtn.GetComponentInParent<ContentFrameMask>();
+            // 상위 마스크가 없으면 버튼에만 정렬 순서와 입력 설정을 적용함
             buttonInput.Apply(mask != null ? mask.gameObject : clickBtn, TutorialSortingOrder);
             return;
         }
 
+        // doClickBtn이 켜져 있으면 기존 부모를 유지한 채 정렬과 입력 설정을 변경함
         if (doClickBtn)
         {
             buttonInput.Apply(clickBtn, TutorialSortingOrder);
@@ -267,11 +280,13 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
     /// </summary>
     private void SuspendBottomBarNavigation()
     {
+        // 클릭 대상이 하단 탭이나 그 자식일 때만 해당 메뉴의 기본 동작을 제어함
         if (runtime.BottomBar == null || !runtime.BottomBar.TryGetMenuIndex(clickBtn, out int menu))
         {
             return;
         }
 
+        // 종료 시 복구할 메뉴 번호를 보관하고 클릭 감지는 유지한 채 일반 씬 이동만 차단함
         suspendedBottomBarMenu = menu;
         runtime.BottomBar.onClickRemove(menu);
     }
@@ -281,11 +296,13 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
     /// </summary>
     private void RestoreBottomBarNavigation()
     {
+        // 하단바가 남아 있고 이동을 중단한 메뉴가 있을 때만 기본 씬 이동을 다시 허용함
         if (runtime.BottomBar != null && suspendedBottomBarMenu >= 0)
         {
             runtime.BottomBar.OnClickAdd(suspendedBottomBarMenu);
         }
 
+        // 다음 단계에서 이전 메뉴를 다시 복구하지 않도록 미지정 상태로 초기화함
         suspendedBottomBarMenu = -1;
     }
 
@@ -324,6 +341,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
     /// </summary>
     private SceneState GetNextSceneState()
     {
+        // 씬 이동과 그림자를 따로 설정한 단계에서는 전환 여부와 목적지를 직접 확인함
         if (useExplicitSettings)
         {
             return changeSceneOnComplete ? nextSceneState : SceneState.None;
@@ -340,6 +358,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
     /// </summary>
     private bool ShouldShowShadowPanel()
     {
+        // 기존 설정에서는 panelChange 하나로 그림자 표시와 씬 이동을 함께 제어함
         return useExplicitSettings ? showShadowPanel : panelChange;
     }
 
@@ -348,6 +367,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
     /// </summary>
     private int GetShadowImageIndex()
     {
+        // 기존 설정에서는 목적지 번호인 panelChangeNum을 그림자 번호로도 사용함
         return useExplicitSettings ? shadowImageIndex : panelChangeNum;
     }
 
@@ -375,6 +395,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
             Destroy(overlay.ShadowInstance);
         }
 
+        // 다음 단계에서 이전 오버레이를 참조하지 않도록 저장한 참조를 초기화함
         overlay.Clear();
     }
 
@@ -383,6 +404,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
     /// </summary>
     private static GameObject FindObjectWithTag(string tag)
     {
+        // 빈 태그를 Unity 검색 함수에 전달하지 않도록 사전에 검사함
         if (string.IsNullOrWhiteSpace(tag))
         {
             return null;
@@ -394,6 +416,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
         }
         catch (UnityException)
         {
+            // 미등록 태그로 발생한 예외는 참조 누락으로 처리함
             return null;
         }
     }
@@ -434,6 +457,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
         /// </summary>
         public void Capture(GameObject target)
         {
+            // 부모가 바뀌기 전에 형제 순서와 부모 기준 회전 및 배율을 저장함
             Transform targetTransform = target.transform;
             parent = targetTransform.parent;
             siblingIndex = targetTransform.GetSiblingIndex();
@@ -447,6 +471,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
                 return;
             }
 
+            // 서로 다른 캔버스 사이를 이동해도 위치와 크기를 복구하도록 앵커와 피벗까지 저장함
             anchorMin = rectTransform.anchorMin;
             anchorMax = rectTransform.anchorMax;
             pivot = rectTransform.pivot;
@@ -459,11 +484,13 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
         /// </summary>
         public void Restore(GameObject target)
         {
+            // 강조를 적용하지 않았거나 대상이 이미 제거된 경우에는 복구를 생략함
             if (!captured || target == null)
             {
                 return;
             }
 
+            // 부모 기준으로 저장한 값을 적용하기 전에 원래 계층부터 복구함
             Transform targetTransform = target.transform;
             targetTransform.SetParent(parent, false);
 
@@ -478,6 +505,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
 
             if (rectTransform != null)
             {
+                // 버튼의 위치와 크기를 결정하는 기준인 앵커와 피벗을 먼저 복원함
                 rectTransform.anchorMin = anchorMin;
                 rectTransform.anchorMax = anchorMax;
                 rectTransform.pivot = pivot;
@@ -509,6 +537,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
         /// </summary>
         public void Apply(GameObject target, int sortingOrder)
         {
+            // 기존 캔버스의 설정은 따로 기록하고 임시 캔버스만 종료 시 제거하도록 구분함
             canvas = target.GetComponent<Canvas>();
             addedCanvas = canvas == null;
             if (addedCanvas)
@@ -522,6 +551,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
                 originalSortingOrder = canvas.sortingOrder;
             }
 
+            // 독립 캔버스에서도 버튼을 누를 수 있도록 GraphicRaycaster를 확보함
             raycaster = target.GetComponent<GraphicRaycaster>();
             addedRaycaster = raycaster == null;
             if (addedRaycaster)
@@ -545,6 +575,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
         /// </summary>
         public void Restore()
         {
+            // 캔버스에 의존하는 임시 레이캐스터를 먼저 제거함
             if (raycaster != null && addedRaycaster)
             {
                 UnityEngine.Object.Destroy(raycaster);
@@ -558,17 +589,20 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
                 }
                 else
                 {
+                    // 기존 캔버스에는 강조 직전의 활성 상태와 정렬 설정을 복원함
                     canvas.enabled = originalCanvasEnabled;
                     canvas.overrideSorting = originalOverrideSorting;
                     canvas.sortingOrder = originalSortingOrder;
                 }
             }
 
+            // 기존 레이캐스터가 원래 비활성 상태였다면 다시 입력을 받지 않도록 복원함
             if (raycaster != null && !addedRaycaster)
             {
                 raycaster.enabled = originalRaycasterEnabled;
             }
 
+            // 다음 강조 대상을 위해 임시 컴포넌트의 참조와 추가 여부를 초기화함
             canvas = null;
             raycaster = null;
             addedCanvas = false;
@@ -591,6 +625,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
         /// </summary>
         public void Clear()
         {
+            // 공용 오브젝트의 수명은 유지하고 이 단계가 보관한 참조만 해제함
             Root = null;
             ArrowLayer = null;
             Block = null;

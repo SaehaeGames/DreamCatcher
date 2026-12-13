@@ -21,12 +21,14 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
     /// </summary>
     private void Awake()
     {
+        // 먹이는 횃대 배치의 성공과 실패를 모두 전달받아 처리함
         feedDrag = GetComponent<FeedDrag>();
         if (feedDrag != null)
         {
             feedDrag.PlacementCompleted += OnFeedPlacementCompleted;
         }
 
+        // 깃털은 장식 칸에 실제로 배치된 뒤 발생하는 이벤트를 사용함
         featherDrag = GetComponent<FeatherDrag>();
         if (featherDrag != null)
         {
@@ -39,6 +41,7 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
     /// </summary>
     private void Start()
     {
+        // 첫 드래그가 성공할 때까지 시퀀스 진행을 보류함
         objectDraged = false;
     }
 
@@ -47,6 +50,7 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
     /// </summary>
     private void OnDestroy()
     {
+        // Awake에서 구독한 컴포넌트가 남아 있는 경우에만 해당 연결을 해제함
         if (feedDrag != null)
         {
             feedDrag.PlacementCompleted -= OnFeedPlacementCompleted;
@@ -78,6 +82,7 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
     /// </summary>
     public void SetObjectDragged(bool isDragged)
     {
+        // 단계 진입과 종료 시 시퀀스가 false를 넘겨 이전 성공 기록을 초기화함
         objectDraged = isDragged;
     }
 
@@ -86,6 +91,7 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
     /// </summary>
     public bool GetObjectDraged()
     {
+        // 시퀀스가 매 프레임 확인할 수 있도록 결과를 유지함
         return objectDraged;
     }
 
@@ -105,6 +111,7 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
             return;
         }
 
+        // 대상 배열과 같은 인덱스에 복원 정보를 저장해 빈 항목이 있어도 대응 관계를 유지함
         targetSnapshots = new TargetParentSnapshot[targets.Length];
         int configuredTargetCount = 0;
 
@@ -117,11 +124,13 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
                 continue;
             }
 
+            // 부모가 바뀌어도 드롭 영역이 이동하지 않도록 월드 좌표를 유지함
             targetSnapshots[i].Capture(target.transform);
             target.transform.SetParent(temporaryParent, true);
             configuredTargetCount++;
         }
 
+        // 실제로 이동한 대상이 하나 이상 있을 때만 설정 완료로 판정함
         isTargetConfigured = configuredTargetCount > 0;
     }
 
@@ -138,6 +147,7 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
         // 1. 저장된 모든 대상의 계층을 복구함.
         for (int i = 0; i < targetSnapshots.Length; i++)
         {
+            // 비어 있던 칸은 각 항목의 Restore에서 제외함
             targetSnapshots[i].Restore();
         }
 
@@ -151,6 +161,7 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
     public void ClearTargetConfiguration()
     {
         RestoreTargets();
+        // 단계가 끝나면 일반 제작에서 깃털을 놓을 수 있도록 배치 제한을 해제함
         isTargetConfigured = false;
     }
 
@@ -162,6 +173,7 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
         // 먹이와 깃털은 각 배치 완료 이벤트에서 성공 여부를 기록함.
         if (feedDrag != null || featherDrag != null)
         {
+            // 포인터 위치로 실제 배치 결과를 덮어쓰지 않도록 위치 검사를 생략함
             return;
         }
 
@@ -170,6 +182,7 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
         GameObject droppedObject = eventData != null
             ? eventData.pointerCurrentRaycast.gameObject
             : null;
+        // 드래그를 끝낸 위치에 입력을 받은 오브젝트가 없으면 실패로 처리함
         objectDraged = IsDroppedOnAnyTarget(droppedObject);
 
         if (targets == null || targets.Length == 0)
@@ -183,16 +196,21 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
     /// </summary>
     private void OnFeedPlacementCompleted(bool succeeded)
     {
+        // 횃대에 닿았더라도 실제로 먹이를 놓지 못했다면 실패로 기록함
         objectDraged = succeeded;
     }
 
+    /// <summary>튜토리얼에서 지정한 장식 칸에 깃털을 놓을 수 있는지 판정함</summary>
     public bool CanPlaceFeatherOn(GameObject dropTarget, bool occupied)
     {
+        // 대상 설정 전에는 일반 제작을 허용하고 설정 후에는 지정된 빈 칸만 허용함
         return !isTargetConfigured || (!occupied && IsDroppedOnAnyTarget(dropTarget));
     }
 
+    /// <summary>깃털 배치 완료 이벤트가 현재 튜토리얼 단계에 해당하는지 기록함</summary>
     private void OnFeatherPlacementCompleted()
     {
+        // 일반 제작 중에 발생한 배치 이벤트가 튜토리얼을 진행시키지 않도록 구분함
         objectDraged = isTargetConfigured;
     }
 
@@ -206,6 +224,7 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
             return false;
         }
 
+        // 여러 칸 중 하나라도 대상과 일치하면 나머지 검사를 생략함
         for (int i = 0; i < targets.Length; i++)
         {
             if (IsTargetOrChild(droppedObject, targets[i]))
@@ -227,6 +246,7 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
             return false;
         }
 
+        // 입력을 받은 자식 UI와 그 상위의 판정 영역을 양방향으로 비교함
         Transform droppedTransform = droppedObject.transform;
         Transform targetTransform = target.transform;
         return droppedTransform == targetTransform
@@ -249,6 +269,7 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
         /// </summary>
         public void Capture(Transform targetTransform)
         {
+            // 다른 부모로 옮기면 형제 순서가 달라지므로 이동 전에 저장함
             target = targetTransform;
             parent = targetTransform.parent;
             siblingIndex = targetTransform.GetSiblingIndex();
@@ -260,11 +281,13 @@ public class InteractiveDragObj : MonoBehaviour, IBeginDragHandler, IEndDragHand
         /// </summary>
         public void Restore()
         {
+            // 저장한 정보가 없거나 복원 전에 대상이 파괴된 경우는 제외함
             if (!captured || target == null)
             {
                 return;
             }
 
+            // 월드 좌표를 유지하며 현재 자식 수에 맞춰 형제 순서를 복원함
             target.SetParent(parent, true);
             if (parent != null)
             {
