@@ -155,23 +155,24 @@ public class JsonManager
             return data;
         }
 
-#if DEVELOPMENT_BUILD
-// 저장 데이터와 백업 데이터가 모두 없거나 유효하지 않을 때만
-// DeveloperBuildDataFile의 JSON을 최초 기본 데이터로 사용한다.
-if (TryLoadDeveloperBuildData(fileName, validateData, out T developerData))
-{
-    // 개발용 JSON을 persistentDataPath에 저장한다.
-    // 다음 실행부터는 개발용 JSON이 아닌 저장된 데이터를 읽게 된다.
-    if (!TrySaveData(fileName, developerData))
-    {
-        Debug.LogWarning(
-            $"[JsonManager] 개발 빌드 초기 데이터 저장 실패: {fileName}"
-        );
-    }
+        // 저장 데이터와 백업 데이터가 모두 없거나 유효하지 않을 때만
+        // 개발자 빌드에서 DeveloperBuildDataFile의 JSON을 최초 기본 데이터로 사용한다.
+        if (!Application.isEditor && Debug.isDebugBuild)
+        {
+            if (TryLoadDeveloperBuildData(fileName, validateData, out T developerData))
+            {
+                // 개발용 JSON을 persistentDataPath에 저장한다.
+                // 다음 실행부터는 개발용 JSON이 아닌 저장된 데이터를 읽게 된다.
+                if (!TrySaveData(fileName, developerData))
+                {
+                    Debug.LogWarning(
+                        $"[JsonManager] 개발 빌드 초기 데이터 저장 실패: {fileName}"
+                    );
+                }
 
-    return developerData;
-}
-#endif
+                return developerData;
+            }
+        }
 
         data = LoadDefaultData<T>(fileName);
         // 기본 데이터까지 손상된 경우에는 기존 원본과 백업을 새 빈 데이터로 덮어쓰지 않습니다.
@@ -201,28 +202,29 @@ if (TryLoadDeveloperBuildData(fileName, validateData, out T developerData))
             return wrapper.datalist;
         }
 
-#if DEVELOPMENT_BUILD
-// 저장 데이터와 백업 데이터가 없을 때만
-// DeveloperBuildDataFile의 리스트 JSON을 초기 데이터로 사용한다.
-if (TryLoadDeveloperBuildDataList(fileName, out List<T> developerList))
-{
-    // 개발용 리스트 데이터를 persistentDataPath에 저장한다.
-    // 다음 실행부터는 저장된 리스트 데이터를 사용한다.
-    Wrapper<T> developerWrapper = new Wrapper<T>
-    {
-        datalist = developerList
-    };
+        // 저장 데이터와 백업 데이터가 없을 때만
+        // 개발자 빌드에서 DeveloperBuildDataFile의 리스트 JSON을 초기 데이터로 사용한다.
+        if (!Application.isEditor && Debug.isDebugBuild)
+        {
+            if (TryLoadDeveloperBuildDataList(fileName, out List<T> developerList))
+            {
+                // 개발용 리스트 데이터를 persistentDataPath에 저장한다.
+                // 다음 실행부터는 저장된 리스트 데이터를 사용한다.
+                Wrapper<T> developerWrapper = new Wrapper<T>
+                {
+                    datalist = developerList
+                };
 
-    if (!TrySaveData(fileName, developerWrapper))
-    {
-        Debug.LogWarning(
-            $"[JsonManager] 개발 빌드 초기 리스트 데이터 저장 실패: {fileName}"
-        );
-    }
+                if (!TrySaveData(fileName, developerWrapper))
+                {
+                    Debug.LogWarning(
+                        $"[JsonManager] 개발 빌드 초기 리스트 데이터 저장 실패: {fileName}"
+                    );
+                }
 
-    return developerList;
-}
-#endif
+                return developerList;
+            }
+        }
 
         TextAsset defaultJson = Resources.Load<TextAsset>("DefaultJsonData/" + fileName);
         if (defaultJson != null)
@@ -247,7 +249,6 @@ if (TryLoadDeveloperBuildDataList(fileName, out List<T> developerList))
         return emptyList;
     }
 
-#if DEVELOPMENT_BUILD
     // 단일 객체용 개발 데이터 로드 함수
     // Resources/DeveloperBuildDataFile/{fileName}.json을 읽는다.
     private static bool TryLoadDeveloperBuildData<T>(
@@ -333,7 +334,6 @@ if (TryLoadDeveloperBuildDataList(fileName, out List<T> developerList))
             return false;
         }
     }
-#endif
 
     public void SaveData<T>(string fileName, T data)
     {
