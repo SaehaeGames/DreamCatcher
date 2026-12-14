@@ -11,7 +11,7 @@ public class InteractiveSequenceReceiveLetter : InteractiveSequenceBase
     public override void Enter()
     {
         isCompleted = false;
-        questManager = FindFirstObjectByType<QuestManager>();
+        questManager = FindAnyObjectByType<QuestManager>();
 
         switch (letterType)
         {
@@ -19,6 +19,7 @@ public class InteractiveSequenceReceiveLetter : InteractiveSequenceBase
                 questManager.ReceiveQuest(QuestType.Charon);
                 break;
             case LetterType.RepeatQuest:
+                questManager.ReceiveQuest(QuestType.RepeatQuest);
                 break;
         }
 

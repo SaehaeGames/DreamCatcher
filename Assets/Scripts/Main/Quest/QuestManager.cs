@@ -448,7 +448,7 @@ public class QuestManager : MonoBehaviour
         return contents;
     }
 
-    public void PlayCurrentQuestAction(QuestType questType)
+    public void HandleQuestClose(QuestType questType)
     {
         if (questType == QuestType.MainQuest)
         {
@@ -464,8 +464,12 @@ public class QuestManager : MonoBehaviour
 
             PlayCharonQuestAction();
         }
-        else
+        else if(questType==QuestType.RepeatQuest)
         {
+            if(!repeatQuestDataManager.GetHasReadFirstLetter())
+            {
+                repeatQuestDataManager.ReadFirstLetter();
+            }
             return;
         }
     }

@@ -34,6 +34,9 @@ public class InteractiveSequenceUnlockLetter : InteractiveSequenceBase
     [SerializeField] private Sprite specialFeedIcon;
     [SerializeField, TextArea] private string specialFeedMessage = "특제먹이를 획득했습니다.";
 
+    [Header("편지 UI")]
+    [SerializeField] private LetterUIController letterUIController;
+
     private UnlockRuntimeState runtime;
 
     /// <summary>
@@ -170,9 +173,11 @@ public class InteractiveSequenceUnlockLetter : InteractiveSequenceBase
         {
             case LetterType.RepeatQuest:
                 runtime.PlayerDataManager.UnlockRepeatQuestWithSpecialFeed(1, saveImmediately);
+                letterUIController?.UnlockLetter(QuestType.RepeatQuest);
                 break;
             case LetterType.Charon:
                 runtime.PlayerDataManager.UnlockCharonLetter(saveImmediately);
+                letterUIController?.UnlockLetter(QuestType.Charon);
                 break;
             default:
                 Debug.LogWarning($"[InteractiveSequenceUnlockLetter] {gameObject.name}: 해금 종류가 설정되지 않았습니다.");

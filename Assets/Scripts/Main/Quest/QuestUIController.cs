@@ -432,6 +432,6 @@ public class QuestUIController : MonoBehaviour,
 
         QuestType questType = managers.GetComponent<QuestManager>().GetCurrentQuestType();
 
-        managers.GetComponent<QuestManager>().PlayCurrentQuestAction(questType);
+        managers.GetComponent<QuestManager>().HandleQuestClose(questType);
     }
 }
