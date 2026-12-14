@@ -21,7 +21,7 @@ public class InteractiveLimitDragPoint : MonoBehaviour
         yield return null;
 
         // 2. 활성 상태인 튜토리얼 연결선 시퀀스를 찾아 현재 제작 단계가 튜토리얼 대상인지 확인함.
-        tutorialConnectLine = FindFirstObjectByType<InteractiveSequenceConnectLine>();
+        tutorialConnectLine = FindAnyObjectByType<InteractiveSequenceConnectLine>();
 
         // 3. 튜토리얼 연결선이 없는 일반 제작에서는 제한 판정을 실행하지 않음.
         if (tutorialConnectLine == null)
@@ -45,7 +45,7 @@ public class InteractiveLimitDragPoint : MonoBehaviour
         // 2. 씬 구성 순서로 참조를 놓쳤다면 성공 처리 전에 한 번 더 찾음.
         if (tutorialConnectLine == null)
         {
-            tutorialConnectLine = FindFirstObjectByType<InteractiveSequenceConnectLine>();
+            tutorialConnectLine = FindAnyObjectByType<InteractiveSequenceConnectLine>();
         }
 
         if (tutorialConnectLine == null)

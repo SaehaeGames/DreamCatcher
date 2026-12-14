@@ -184,12 +184,12 @@ public class TutorialManager : MonoBehaviour
         // 1. 컴포넌트 기반 참조는 비활성 오브젝트를 포함하여 찾음.
         if (scriptBox == null)
         {
-            scriptBox = FindObjectOfType<ScriptBox>(true);
+            scriptBox = FindAnyObjectByType<ScriptBox>();
         }
 
         if (bottomBar == null)
         {
-            bottomBar = FindObjectOfType<BottomBar>(true);
+            bottomBar = FindAnyObjectByType<BottomBar>();
         }
 
         // 2. 고유 태그를 가진 UI 루트는 태그 검색으로 찾음.

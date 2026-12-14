@@ -25,7 +25,7 @@ public partial class GameSceneManager : MonoBehaviour
         {
             if (instance == null)
             {
-                instance = FindObjectOfType<GameSceneManager>();
+                instance = FindAnyObjectByType<GameSceneManager>();
                 if (instance == null)
                 {
                     GameObject singletonObject = new GameObject("GameSceneManager");

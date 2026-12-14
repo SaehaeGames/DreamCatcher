@@ -18,7 +18,7 @@ public class InteractiveSequenceDialog : InteractiveSequenceBase
     {
         // 1. TutorialContext의 캐시를 우선 사용하고 이전 씬 구성은 검색하여 보완함.
         TutorialContext context = TutorialContext.Get(this);
-        scriptBox = context != null ? context.ScriptBox : FindObjectOfType<ScriptBox>();
+        scriptBox = context != null ? context.ScriptBox : FindAnyObjectByType<ScriptBox>();
 
         // 2. 필수 대사창이 없으면 로그로 알림.
         if (scriptBox == null)

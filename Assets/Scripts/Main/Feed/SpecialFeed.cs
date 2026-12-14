@@ -27,7 +27,7 @@ public class SpecialFeed : MonoBehaviour
     {
         if (feedTimer == null) feedTimer = GetComponent<FeedTimer>();
         if (feedPanel == null) feedPanel = GetComponent<FeedPanel>();
-        if (tutorialManager == null) tutorialManager = FindObjectOfType<TutorialManager>();
+        if (tutorialManager == null) tutorialManager = FindAnyObjectByType<TutorialManager>();
 
         if (topBarText == null)
         {

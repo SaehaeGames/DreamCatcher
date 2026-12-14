@@ -21,7 +21,7 @@ public class IMG2Sprite : MonoBehaviour
             //This will only happen the first time this reference is used.
 
             if (_instance == null)
-                _instance = GameObject.FindObjectOfType<IMG2Sprite>();
+                _instance = GameObject.FindAnyObjectByType<IMG2Sprite>();
             return _instance;
         }
     }

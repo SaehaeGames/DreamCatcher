@@ -145,7 +145,7 @@ public class InteractiveSequenceClick : InteractiveSequenceBase
         // 컨텍스트 자체가 없을 때만 씬에서 대사창을 직접 검색함
         runtime.ScriptBox = runtime.Context != null
             ? runtime.Context.ScriptBox
-            : FindObjectOfType<ScriptBox>();
+            : FindAnyObjectByType<ScriptBox>();
 
         // 컨텍스트가 있어도 UI 캔버스 참조가 비어 있으면 태그로 검색함
         runtime.UiCanvas = runtime.Context != null ? runtime.Context.UiCanvas : null;

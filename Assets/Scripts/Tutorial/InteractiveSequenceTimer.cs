@@ -29,7 +29,7 @@ public class InteractiveSequenceTimer : InteractiveSequenceBase
     {
         // 1. 남아 있을 수 있는 이전 대사창을 닫음.
         TutorialContext context = TutorialContext.Get(this);
-        ScriptBox scriptBox = context != null ? context.ScriptBox : FindObjectOfType<ScriptBox>();
+        ScriptBox scriptBox = context != null ? context.ScriptBox : FindAnyObjectByType<ScriptBox>();
         if (transform.GetSiblingIndex() == 0 && scriptBox != null)
         {
             scriptBox.ScriptBoxOnOff(false);

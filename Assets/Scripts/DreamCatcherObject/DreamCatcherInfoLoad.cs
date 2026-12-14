@@ -12,7 +12,7 @@ public class DreamCatcherInfoLoad : MonoBehaviour
         get
         {
             if (_instance == null)
-                _instance = GameObject.FindObjectOfType<DreamCatcherInfoLoad>();
+                _instance = GameObject.FindAnyObjectByType<DreamCatcherInfoLoad>();
 
             return _instance;
         }

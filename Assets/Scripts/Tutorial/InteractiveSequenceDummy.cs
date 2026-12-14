@@ -12,7 +12,7 @@ public class InteractiveSequenceDummy : InteractiveSequenceBase
     {
         // 1. 공용 Context에서 대사창을 가져오고 이전 씬 구성은 검색으로 지원함.
         TutorialContext context = TutorialContext.Get(this);
-        ScriptBox scriptBox = context != null ? context.ScriptBox : FindObjectOfType<ScriptBox>();
+        ScriptBox scriptBox = context != null ? context.ScriptBox : FindAnyObjectByType<ScriptBox>();
 
         // 2. 대사창이 있으면 현재 타이핑과 UI를 함께 닫음.
         if (scriptBox != null)
