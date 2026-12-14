@@ -10,17 +10,13 @@ public class QuestActionPipeline : InteractiveSequencePipeline
     private InteractiveSequenceBase currentQuestAction = null;
     private int currentIndex = -1;
 
-    private PlayerDataManager playerDataManager;
-    private QuestDataManager questDataManager;
-
     private System.Action onStart;
     private System.Action onComplete;
 
     // Start is called before the first frame update
     void Awake()
     {
-        playerDataManager = GameManager.instance.playerDataManager;
-        questDataManager = GameManager.instance.questDataManager;
+
     }
 
     // Update is called once per frame
@@ -39,12 +35,6 @@ public class QuestActionPipeline : InteractiveSequencePipeline
         this.onComplete = onComplete;
 
         onStart?.Invoke();
-
-        if (playerDataManager == null)
-            playerDataManager = GameManager.instance.playerDataManager;
-
-        if (questDataManager == null)
-            questDataManager = GameManager.instance.questDataManager;
 
         // 퀘스트 액션 리스트 초기화
         questActions.Clear();
