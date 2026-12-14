@@ -10,17 +10,17 @@ public class GameManager : MonoBehaviour
     public bool IsInitialized { get; private set; }
 
     [Header("[Game Data]")]
-    public JsonManager jsonManager;                 // JsonManager : 세이브&로드 클래스
-    public PlayerDataManager playerDataManager = new PlayerDataManager();     //플레이어 데이터(꿈구슬, 골드, 특제먹이) 개수, 음향 데이터
+    [System.NonSerialized] public JsonManager jsonManager;                 // JsonManager : 세이브&로드 클래스
+    [System.NonSerialized] public PlayerDataManager playerDataManager = new PlayerDataManager();     //플레이어 데이터(꿈구슬, 골드, 특제먹이) 개수, 음향 데이터
     public List<RackData> rackDataList;             // 횃대에 놓인 먹이 데이터   ** 이건 횃대 레벨업 하면 리스트에 add해서 저장하도록 하기
     public RackDataManager RackDataManager { get; private set; } = new RackDataManager();
-    public GoodsDataManager goodsDataManager;       // 상점 아이템 레벨 데이터
-    public InteriorDataManager interiorDataManager; //플레이어 인테리어 저장 데이터
-    public QuestDataManager questDataManager = new QuestDataManager();       // 퀘스트 데이터 리스트
-    public FeatherDataManager featherDataManager = new FeatherDataManager();
-    public DreamCatcherInventoryDataManager dreamCatcherInventoryDataManager = new DreamCatcherInventoryDataManager();
-    public DreamCatcherDataManager dreamCatcherDataManager;
-    public RepeatQuestDataManager repeatQuestDataManager = new RepeatQuestDataManager();
+    [System.NonSerialized] public GoodsDataManager goodsDataManager;       // 상점 아이템 레벨 데이터
+    [System.NonSerialized] public InteriorDataManager interiorDataManager; //플레이어 인테리어 저장 데이터
+    [System.NonSerialized] public QuestDataManager questDataManager = new QuestDataManager();       // 퀘스트 데이터 리스트
+    [System.NonSerialized] public FeatherDataManager featherDataManager = new FeatherDataManager();
+    [System.NonSerialized] public DreamCatcherInventoryDataManager dreamCatcherInventoryDataManager = new DreamCatcherInventoryDataManager();
+    [System.NonSerialized] public DreamCatcherDataManager dreamCatcherDataManager;
+    [System.NonSerialized] public RepeatQuestDataManager repeatQuestDataManager = new RepeatQuestDataManager();
 
     //데이터 베이스 오브젝트 (스크립터블 오브젝트 객체)
     [Space]
